@@ -1,0 +1,7 @@
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+PaperVoice.xcodeproj/project.xcworkspace/
+PaperVoice.xcodeproj/xcuserdata/
