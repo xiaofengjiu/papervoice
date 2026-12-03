@@ -1,0 +1,38 @@
+workflows:
+  ios-unsigned:
+    name: PaperVoice 未签名 IPA
+    max_build_duration: 40
+    environment:
+      xcode: latest
+      vars:
+        SCHEME: PaperVoice
+    scripts:
+      - name: 安装 XcodeGen
+        script: |
+          brew install xcodegen
+      - name: 生成 Xcode 工程
+        script: |
+          xcodegen generate
+      - name: 编译（不签名）
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project PaperVoice.xcodeproj \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive -archivePath build/PaperVoice.xcarchive
+      - name: 打包成 ipa
+        script: |
+          mkdir -p build/Payload
+          cp -R build/PaperVoice.xcarchive/Products/Applications/PaperVoice.app build/Payload/
+          cd build
+          zip -qry PaperVoice.ipa Payload
+          ls -lh PaperVoice.ipa
+    artifacts:
+      - build/PaperVoice.ipa
