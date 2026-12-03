@@ -7,12 +7,24 @@ workflows:
       vars:
         SCHEME: PaperVoice
     scripts:
+      - name: 放入源码
+        script: |
+          if [ -f PaperVoiceSource.zip ]; then
+            unzip -o -q PaperVoiceSource.zip
+          fi
+          if [ ! -d PaperVoice ]; then
+            echo "缺少 PaperVoice 源码目录，请确认仓库里有 PaperVoiceSource.zip"
+            exit 1
+          fi
+          echo "源码目录就绪："
+          ls PaperVoice
       - name: 安装 XcodeGen
         script: |
           brew install xcodegen
       - name: 生成 Xcode 工程
         script: |
           xcodegen generate
+          ls -la
       - name: 编译（不签名）
         script: |
           set -o pipefail
