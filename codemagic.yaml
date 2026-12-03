@@ -27,7 +27,7 @@ workflows:
           ls -la
       - name: 编译（不签名）
         script: |
-          set -o pipefail
+          set +e
           xcodebuild \
             -project PaperVoice.xcodeproj \
             -scheme "$SCHEME" \
@@ -38,7 +38,15 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            archive -archivePath build/PaperVoice.xcarchive
+            archive -archivePath build/PaperVoice.xcarchive > build.log 2>&1
+          status=$?
+          if [ $status -ne 0 ]; then
+            echo "================ 错误摘要（就是这几行） ================"
+            grep -n "error:" build.log | head -40
+            echo "================ 日志结尾 ================"
+            tail -40 build.log
+          fi
+          exit $status
       - name: 打包成 ipa
         script: |
           mkdir -p build/Payload
